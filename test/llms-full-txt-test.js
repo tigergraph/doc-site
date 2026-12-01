@@ -65,6 +65,7 @@ const nav = {
             { content: 'Release notes', url: '/savanna/main/overview/release-notes' },
           ],
         },
+        { content: 'API keys', url: '/savanna/main/overview/' },
       ],
     },
   ],
@@ -163,7 +164,7 @@ check('does not copy an unlisted 4.2 page', text.includes('Unlisted 4.2 page'), 
 const serverAt = text.indexOf('- [Get started](https://www.tigergraph.com/docs/tigergraph-server/4.3/index.md)')
 const gsqlAt = text.indexOf('GSQL defines the schema.')
 const savannaAt = text.indexOf('Savanna is the managed service.')
-const earlierAt = text.indexOf('This is the 4.2 start page.')
+const earlierAt = text.indexOf('- [GSQL Language Reference 4.2](https://www.tigergraph.com/docs/gsql-ref/4.2/intro/index.md)')
 check('server stays a link when the page has no Markdown', serverAt > 0, true)
 check('current gsql body follows the server link', serverAt < gsqlAt, true)
 check('earlier gsql version stays inside the gsql section', gsqlAt < earlierAt, true)
@@ -182,21 +183,21 @@ check('shifts a section heading under the page', text.includes('#### Workgroups'
 check('leaves a fenced heading alone', text.includes('# not a heading'), true)
 check('nests a child page under its parent', text.includes('#### Release notes'), true)
 check('inlines the child page', text.includes('What changed.'), true)
+check('inlines a repeated page once', text.split('Savanna is the managed service.').length - 1, 1)
+check(
+  'second listing stays a link',
+  text.includes('- [API keys](https://www.tigergraph.com/docs/savanna/main/overview/index.md)'),
+  true
+)
+check('does not inline the second listing', text.includes('### API keys'), false)
 check(
   'follows a version alias to the current page',
   text.includes('Source: https://www.tigergraph.com/docs/gsql-ref/4.3/intro/index.md'),
   true
 )
-check(
-  'inlines the earlier version start page',
-  text.includes('### GSQL Language Reference 4.2'),
-  true
-)
-check(
-  'earlier version source uses the public markdown url',
-  text.includes('Source: https://www.tigergraph.com/docs/gsql-ref/4.2/intro/index.md'),
-  true
-)
+check('earlier version stays a link', earlierAt > 0, true)
+check('does not inline the earlier version start page', text.includes('This is the 4.2 start page.'), false)
+check('does not open a heading for the earlier version', text.includes('### GSQL Language Reference 4.2'), false)
 
 const legacyPlaybook = {
   site: { title: 'Docs', url: 'https://docs.tigergraph.com' },
@@ -269,7 +270,9 @@ check('publishes llms-full.txt', !!fullFile && fullFile.pub.url === '/llms-full.
 check('publishes llms.txt beside it', !!indexFile && indexFile.pub.url === '/llms.txt', true)
 check('inlines the page converted in this build', fullLive.includes('Dynamic savanna sentence.'), true)
 check('index stays a link list', indexLive.includes('- [Overview](' + SITE + '/savanna/main/overview/index.md)'), true)
+check('index keeps both listings', indexLive.includes('- [API keys](' + SITE + '/savanna/main/overview/index.md)'), true)
 check('index does not inline the page', indexLive.includes('Dynamic savanna sentence.'), false)
+check('live file inlines a repeated page once', fullLive.split('Dynamic savanna sentence.').length - 1, 1)
 check('live file still omits Cloud Classic', fullLive.includes('Cloud Classic'), false)
 
 if (failed) {

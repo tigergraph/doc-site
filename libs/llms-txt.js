@@ -8,10 +8,13 @@
  * version. Earlier versions are one link each, so they are not left out.
  * Links point at the Markdown twin of each page.
  *
- * /llms-full.txt is that same index with each linked page inlined. The body
- * is the Markdown twin written for the page during this build, so the file
- * changes when the navigation or the page content changes. A link with no
- * Markdown twin stays a link. Both files are published next to the site root.
+ * /llms-full.txt is that same index with each current page inlined. Earlier
+ * versions stay one link each in both files, so the full file does not mix
+ * the current pages with an older version. A page listed twice is inlined
+ * once; a later listing stays a link. The body is the Markdown twin written
+ * for the page during this build, so the file changes when the navigation or
+ * the page content changes. A link with no Markdown twin stays a link. Both
+ * files are published next to the site root.
  */
 
 const { createLinkResolver, htmlToMdUrl, pageKey, stripTags } = require('./llm-utils')
@@ -140,12 +143,13 @@ function shiftHeadings (markdown, amount) {
   }).join('\n')
 }
 
-function appendLinkedPage (lines, { label, href, depth, siteUrl, pages }) {
+function appendLinkedPage (lines, { label, href, depth, siteUrl, pages, seen }) {
   const markdown = lookupMarkdown(href, siteUrl, pages)
-  if (!markdown) {
+  if (!markdown || (seen && seen.has(href))) {
     lines.push(`${'  '.repeat(depth)}- [${label}](${href})`)
     return
   }
+  if (seen) seen.add(href)
 
   // Sit the page under the product heading, then under its nav parent.
   const level = Math.min(6, 3 + depth)
@@ -161,7 +165,7 @@ function appendLinkedPage (lines, { label, href, depth, siteUrl, pages }) {
   lines.push('')
 }
 
-function renderNavItems (items, siteUrl, resolver, lines, depth, pages) {
+function renderNavItems (items, siteUrl, resolver, lines, depth, pages, seen) {
   if (!items || !items.length) return
 
   for (const item of items) {
@@ -171,9 +175,9 @@ function renderNavItems (items, siteUrl, resolver, lines, depth, pages) {
     const href = linkTarget(item, siteUrl, resolver)
 
     if (href) {
-      if (pages) appendLinkedPage(lines, { label, href, depth, siteUrl, pages })
+      if (pages) appendLinkedPage(lines, { label, href, depth, siteUrl, pages, seen })
       else lines.push(`${indent}- [${label}](${href})`)
-      if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages)
+      if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages, seen)
       continue
     }
 
@@ -182,12 +186,12 @@ function renderNavItems (items, siteUrl, resolver, lines, depth, pages) {
       lines.push('')
       lines.push(`### ${label}`)
       lines.push('')
-      renderNavItems(item.items, siteUrl, resolver, lines, 0, pages)
+      renderNavItems(item.items, siteUrl, resolver, lines, 0, pages, seen)
       continue
     }
 
     if (label) lines.push(`${indent}- ${label}`)
-    if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages)
+    if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages, seen)
   }
 }
 
@@ -258,15 +262,14 @@ function versionLink (component, version, siteUrl, resolver) {
   return { label, href }
 }
 
-function appendEarlierVersions (lines, component, versions, siteUrl, resolver, pages) {
+function appendEarlierVersions (lines, component, versions, siteUrl, resolver) {
   if (!versions.length) return
   lines.push('')
   lines.push('Earlier versions:')
   lines.push('')
   for (const version of versions) {
     const link = versionLink(component, version, siteUrl, resolver)
-    if (pages) appendLinkedPage(lines, Object.assign({ depth: 0, siteUrl, pages }, link))
-    else lines.push(`- [${link.label}](${link.href})`)
+    lines.push(`- [${link.label}](${link.href})`)
   }
 }
 
@@ -291,6 +294,7 @@ function composeIndex ({ playbook, contentCatalog, navigationCatalog, resolver, 
     contentCatalog.getComponents(),
     componentOrder(playbook)
   )
+  const seen = pages ? new Set() : null
 
   for (const component of components) {
     if (OMITTED_COMPONENTS.has(component.name)) continue
@@ -312,10 +316,10 @@ function composeIndex ({ playbook, contentCatalog, navigationCatalog, resolver, 
     }
 
     for (const tree of navTrees) {
-      renderNavItems(tree.items || [tree], siteUrl, resolver, lines, 0, pages)
+      renderNavItems(tree.items || [tree], siteUrl, resolver, lines, 0, pages, seen)
     }
 
-    appendEarlierVersions(lines, component, versions.slice(1), siteUrl, resolver, pages)
+    appendEarlierVersions(lines, component, versions.slice(1), siteUrl, resolver)
 
     lines.push('')
   }
