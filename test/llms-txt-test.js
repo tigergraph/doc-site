@@ -42,6 +42,14 @@ const nav = {
     {
       items: [
         { content: 'Get started', url: '/tigergraph-server/4.3/' },
+        {
+          content: 'The GSQL Shell',
+          url: '/tigergraph-server/4.3/gsql-shell/',
+          items: [
+            { content: 'GSQL Shell Sessions', url: '/tigergraph-server/4.3/gsql-shell/gsql-sessions' },
+            { content: 'The GSQL Shell', url: '/tigergraph-server/4.3/gsql-shell/' },
+          ],
+        },
       ],
     },
   ],
@@ -68,7 +76,12 @@ const nav = {
     { items: [{ content: 'Older introduction', url: '/gsql-ref/4.1/intro/' }] },
   ],
   'savanna@main': [
-    { items: [{ content: 'Overview', url: '/savanna/main/overview/' }] },
+    {
+      items: [
+        { content: 'Overview', url: '/savanna/main/overview/' },
+        { content: 'Update an in-database user&#8217;s password', url: '/savanna/main/overview/' },
+      ],
+    },
   ],
   'cloud@main': [
     {
@@ -156,6 +169,7 @@ for (const snippet of required) {
   check('includes ' + snippet, text.includes(snippet), true)
 }
 
+const htmlAt = text.indexOf('- [HTML site](https://www.tigergraph.com/docs)')
 const downloadsAt = text.indexOf('## Downloads')
 const homeAt = text.indexOf('## Home')
 const serverAt = text.indexOf('## TigerGraph Server')
@@ -165,7 +179,11 @@ const gsql41At = text.indexOf('- [GSQL Language Reference 4.1](https://www.tiger
 const savannaAt = text.indexOf('## TigerGraph Savanna')
 const savannaDesc = text.indexOf('TigerGraph Savanna is the fully managed cloud service')
 const savannaLink = text.indexOf('- [Overview](https://www.tigergraph.com/docs/savanna/main/overview/index.md)')
+check('html site before downloads', htmlAt > 0 && htmlAt < downloadsAt, true)
 check('downloads before the product list', downloadsAt > 0 && downloadsAt < homeAt, true)
+check('decodes a numeric apostrophe', text.includes('Update an in-database user\u2019s password'), true)
+check('drops a page nested under itself', text.split('- [The GSQL Shell]').length - 1, 1)
+check('keeps the child of that page', text.includes('- [GSQL Shell Sessions]'), true)
 check('home before server', homeAt < serverAt, true)
 check('server before gsql', serverAt < gsqlAt, true)
 check('current gsql before the 4.2 link', gsqlAt < gsql42At, true)
@@ -204,4 +222,4 @@ if (failed) {
   console.error(text)
   process.exit(1)
 }
-console.log(required.length + 17 + ' passed')
+console.log(required.length + 21 + ' passed')

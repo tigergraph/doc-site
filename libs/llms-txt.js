@@ -166,8 +166,9 @@ function appendLinkedPage (lines, { label, href, depth, siteUrl, pages, seen }) 
   lines.push('')
 }
 
-function renderNavItems (items, siteUrl, resolver, lines, depth, pages, seen) {
+function renderNavItems (items, siteUrl, resolver, lines, depth, pages, seen, ancestors) {
   if (!items || !items.length) return
+  const stack = ancestors || new Set()
 
   for (const item of items) {
     const label = navLabel(item)
@@ -175,10 +176,21 @@ function renderNavItems (items, siteUrl, resolver, lines, depth, pages, seen) {
     const hasChildren = item.items && item.items.length
     const href = linkTarget(item, siteUrl, resolver)
 
+    // A page nested under itself, such as The GSQL Shell linking to its own
+    // parent, is the same link twice. Keep any children of that repeat.
+    if (href && stack.has(href)) {
+      if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth, pages, seen, stack)
+      continue
+    }
+
     if (href) {
       if (pages) appendLinkedPage(lines, { label, href, depth, siteUrl, pages, seen })
       else lines.push(`${indent}- [${label}](${href})`)
-      if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages, seen)
+      if (hasChildren) {
+        stack.add(href)
+        renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages, seen, stack)
+        stack.delete(href)
+      }
       continue
     }
 
@@ -187,12 +199,12 @@ function renderNavItems (items, siteUrl, resolver, lines, depth, pages, seen) {
       lines.push('')
       lines.push(`### ${label}`)
       lines.push('')
-      renderNavItems(item.items, siteUrl, resolver, lines, 0, pages, seen)
+      renderNavItems(item.items, siteUrl, resolver, lines, 0, pages, seen, stack)
       continue
     }
 
     if (label) lines.push(`${indent}- ${label}`)
-    if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages, seen)
+    if (hasChildren) renderNavItems(item.items, siteUrl, resolver, lines, depth + 1, pages, seen, stack)
   }
 }
 
@@ -281,13 +293,13 @@ function composeIndex ({ playbook, contentCatalog, navigationCatalog, resolver, 
     '',
     SUMMARY,
     '',
+    `- [HTML site](${siteUrl || '/'})`,
+    '',
     '## Downloads',
     '',
     'TigerGraph software is downloaded from these pages.',
     '',
     ...DOWNLOADS,
-    '',
-    `- [HTML site](${siteUrl || '/'})`,
     '',
   ]
 
