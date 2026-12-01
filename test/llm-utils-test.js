@@ -56,6 +56,8 @@ for (const [input, expected] of urlCases) {
   check('htmlToMdUrl ' + JSON.stringify(input), htmlToMdUrl(input), expected)
 }
 check('stripTags', stripTags('<h1>TigerGraph <em>Savanna</em></h1>'), 'TigerGraph Savanna')
+check('stripTags numeric apostrophe', stripTags('user&#8217;s password'), 'user\u2019s password')
+check('stripTags hex apostrophe', stripTags('user&#x2019;s password'), 'user\u2019s password')
 
 const resolver = createLinkResolver({ siteUrl: SITE, pages: PAGES, aliases: ALIASES })
 const fromOverview = '/savanna/main/overview/'
@@ -314,4 +316,4 @@ if (failed) {
   console.error(failed + ' failed')
   process.exit(1)
 }
-console.log(urlCases.length + 1 + rewriteCases.length + 15 + ' passed')
+console.log(urlCases.length + 3 + rewriteCases.length + 15 + ' passed')

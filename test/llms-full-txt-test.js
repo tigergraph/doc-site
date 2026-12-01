@@ -155,7 +155,7 @@ function check (name, actual, expected) {
 const text = buildLlmsFullTxt({ playbook, contentCatalog, navigationCatalog, resolver, pages })
 
 check('starts with the site title', text.startsWith('# TigerGraph Documentation\n'), true)
-check('keeps the summary', text.includes('> TigerGraph builds an enterprise graph database'), true)
+check('keeps the summary', text.includes('> TigerGraph is a graph database and analytics platform for connected data.'), true)
 check('keeps the download list', text.includes('- [Enterprise Edition](https://dl.tigergraph.com/?tab=enterprise)'), true)
 check('omits Cloud Classic', text.includes('Cloud Classic') || text.includes('/cloud/'), false)
 check('does not load the 4.2 navigation', sawOldVersion, false)

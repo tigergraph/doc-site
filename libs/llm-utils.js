@@ -26,6 +26,16 @@ function restoreHrefChars (value) {
   return String(value).replace(/%5F/gi, '_').replace(/%2A/gi, '*')
 }
 
+function characterReference (raw, radix, fallback) {
+  const code = Number.parseInt(raw, radix)
+  if (!Number.isFinite(code) || code < 0 || code > 0x10FFFF) return fallback
+  try {
+    return String.fromCodePoint(code)
+  } catch (err) {
+    return fallback
+  }
+}
+
 function stripTags (html) {
   return String(html || '')
     .replace(/<[^>]+>/g, '')
@@ -34,7 +44,10 @@ function stripTags (html) {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
     .replace(/&nbsp;/g, ' ')
+    .replace(/&#x([0-9a-f]+);/gi, (match, hex) => characterReference(hex, 16, match))
+    .replace(/&#(\d+);/g, (match, dec) => characterReference(dec, 10, match))
     .replace(/\s+/g, ' ')
     .trim()
 }
