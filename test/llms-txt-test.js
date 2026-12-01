@@ -134,7 +134,7 @@ function check (name, actual, expected) {
 const text = buildLlmsTxt({ playbook, contentCatalog, navigationCatalog, resolver })
 const required = [
   '# TigerGraph Documentation',
-  '> TigerGraph builds an enterprise graph database and analytics platform for connected data.',
+  '> TigerGraph is a graph database and analytics platform for connected data.',
   '## Downloads',
   '- [Enterprise Edition](https://dl.tigergraph.com/?tab=enterprise)',
   '- [Community Edition](https://dl.tigergraph.com/?tab=community)',

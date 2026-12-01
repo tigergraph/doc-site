@@ -28,11 +28,12 @@ const PUBLIC_SITE_URL = 'https://www.tigergraph.com/docs'
 // Cloud Classic is retiring, so the index does not list it.
 const OMITTED_COMPONENTS = new Set(['cloud'])
 const SUMMARY =
-  '> TigerGraph builds an enterprise graph database and analytics platform for connected data. ' +
-  'The database stores entities and the relationships between them, and it is built to answer questions that follow many hops across a large graph. ' +
-  'Customers run it as self-managed TigerGraph DB or as Savanna, the fully managed cloud service. ' +
-  'Queries use GSQL, with support for openCypher, the pattern-matching part of GQL, and hybrid graph and vector search. ' +
-  'The rest of the platform is GraphStudio and Admin Portal for building and operating a database, Insights for no-code dashboards, a Graph Data Science Library of graph algorithms, the pyTigerGraph Python client, a GraphQL service, and ML Workbench.'
+  '> TigerGraph is a graph database and analytics platform for connected data. ' +
+  'The database stores entities and their relationships, enabling complex multi-hop queries across large graphs. ' +
+  'It also provides native vector storage and indexing for hybrid graph and vector search for AI applications, including GraphRAG. ' +
+  'It is available as the self-managed TigerGraph DB or as Savanna, a fully managed cloud service. ' +
+  'TigerGraph supports pattern-matching queries using GSQL, openCypher, and GQL, with GSQL also optimized for procedural and analytical querying. ' +
+  'The TigerGraph platform also offers several tools: GraphStudio for GUI-based database development, Admin Portal for system administration and monitoring, Insights for no-code dashboards, a Graph Data Science Library of graph algorithms, the pyTigerGraph Python client, a GraphQL service, and Solution Kits for jumpstarting development of key use cases.'
 
 const DOWNLOADS = [
   '- [Enterprise Edition](https://dl.tigergraph.com/?tab=enterprise)',
@@ -42,8 +43,8 @@ const DOWNLOADS = [
 ]
 
 const PRODUCT_DESCRIPTIONS = {
-  'tigergraph-server': 'TigerGraph DB is the self-managed database. It runs on Linux, Docker, Kubernetes, and cloud marketplace images. The docs cover installation, clustering and high availability, loading data, security, backup and restore, system management, and the REST endpoints for GSQL and for running queries. The GSQL Web Shell, the browser shell served on port 14240, is a page in this set.',
-  'gsql-ref': 'GSQL is the language for defining a schema, loading data, and querying the graph. This reference also covers openCypher in GSQL and hybrid graph and vector search.',
+  'tigergraph-server': 'TigerGraph DB is the self-managed database. It runs on Linux, Docker, Kubernetes, and cloud marketplace images. The documentation covers installation, clustering and high availability, loading data, security, backup and restore, system management, and the REST endpoints for GSQL and for running queries. The GSQL Web Shell, the browser shell served on port 14240, is a page in this set.',
+  'gsql-ref': 'GSQL is the language for defining a schema, loading data, and querying the graph. This reference also covers openCypher on TigerGraph and hybrid graph and vector search.',
   savanna: 'TigerGraph Savanna is the fully managed cloud service at https://tgcloud.io. Storage and compute scale separately. You create workgroups and workspaces, then design a schema, load data, and query from the browser or from an API. The Savanna REST API at https://api.tgcloud.io is the control plane for those resources. Reading and writing the graph inside a workspace uses the TigerGraph DB data-plane endpoints.',
   gui: 'GraphStudio and Admin Portal are the browser tools for a running database. GraphStudio is where you design the schema, map and load data, write queries, and explore the graph. Admin Portal is where you monitor the system and manage users, security, and operations.',
   insights: 'Insights is the no-code visual graph analyzer. You build dashboards and applications that show graph results to people who do not write GSQL.',
