@@ -128,7 +128,7 @@
         "global": true,
         "selector": ".nav-panel-explore .context .title, .nav-panel-explore .context .version"
       },
-      "lvl1": ".doc > h1.page",
+      "lvl1": ".doc > .page-header > h1.page, .doc > h1.page",
       "lvl2": ".doc .sect1 > h2:first-child",
       "lvl3": ".doc .sect2 > h3:first-child",
       "lvl4": ".doc .sect3 > h4:first-child",
@@ -140,7 +140,7 @@
         "global": true,
         "selector": ".nav-panel-explore .context .title"
       },
-      "lvl1": ".doc > h1.page",
+      "lvl1": ".doc > .page-header > h1.page, .doc > h1.page",
       "lvl2": ".doc .sect1 > h2:first-child",
       "lvl3": ".doc .sect2 > h3:first-child",
       "lvl4": ".doc .sect3 > h4:first-child",
