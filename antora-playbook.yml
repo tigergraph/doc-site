@@ -69,6 +69,7 @@ ui:
 
 antora:
   extensions:
+    - ./libs/mixpanel-token.js
     # Publish a Markdown twin next to each HTML page for Copy page / View as Markdown.
     - ./libs/markdown-for-llm.js
     # /llms.txt indexes the current version of every component in this build.
