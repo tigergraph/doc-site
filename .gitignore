@@ -24,5 +24,6 @@ Thumbs.db
 .vscode/
 *.swp
 *~
+.env
 *.env
 env.env
